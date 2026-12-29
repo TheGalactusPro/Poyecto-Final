@@ -1,63 +1,68 @@
 package recordatoriomedicamentos.negocio;
-
-import recordatoriomedicamentos.modelo.RegistroToma;
 import java.util.ArrayList;
+import recordatoriomedicamentos.modelo.*;
 
 public class HistorialAdministracion {
     private ArrayList<RegistroToma> registrosTomas;
     private String fechaDesde;
     private String fechaHasta;
-
     public HistorialAdministracion() {
         registrosTomas = new ArrayList<>();
     }
-
     public void registrarRegistro(RegistroToma registro) {
-        if (registro != null) {
-            registrosTomas.add(registro);
+        if (registro == null) {
+            throw new IllegalArgumentException("El registro no puede ser nulo.");
         }
+        registrosTomas.add(registro);
+        System.out.println("Registro agregado al historial.");
     }
-
     public void consultarHistorial() {
         if (registrosTomas.isEmpty()) {
-            System.out.println("No hay registros de administración.");
+            System.out.println("No existen registros en el historial.");
             return;
         }
-
         for (RegistroToma registro : registrosTomas) {
             registro.consultarRegistro();
-            System.out.println("----------------------");
+            System.out.println("-------------------------");
         }
     }
-
     public void filtrarPorMedicamento(String nombreMedicamento) {
-        System.out.println("Para filtrar por medicamento se necesita " + "conocer el medicamento asociado a cada registro.");
-    }
-
-    public void filtrarPorEstado(String estado) {
+        if (nombreMedicamento == null || nombreMedicamento.trim().isEmpty()) {
+            throw new IllegalArgumentException("Debe indicar un medicamento.");
+        }
+        boolean encontrado = false;
         for (RegistroToma registro : registrosTomas) {
-            if (registro.getEstadoToma() != null && registro.getEstadoToma().equalsIgnoreCase(estado)) {
+            if (registro.getMedicamento().getNombreMedicamento().equalsIgnoreCase(nombreMedicamento)) {
                 registro.consultarRegistro();
+                encontrado = true;
             }
         }
+        if (!encontrado) {
+            System.out.println("No existen registros para ese medicamento.");
+        }
     }
-
-    public void filtrarPorFecha(String fechaDesde, String fechaHasta) {
-        this.fechaDesde = fechaDesde;
-        this.fechaHasta = fechaHasta;
+    public void filtrarPorEstado(String estado) {
+        if (estado == null || estado.trim().isEmpty()) {
+            throw new IllegalArgumentException("Debe indicar un estado.");
+        }
+        boolean encontrado = false;
         for (RegistroToma registro : registrosTomas) {
-            if (registro.getFechaHoraReal() != null) {
-                String fecha = registro.getFechaHoraReal().substring(0, 10);
-                if (fecha.compareTo(fechaDesde) >= 0
-                        && fecha.compareTo(fechaHasta) <= 0) {
-
-                    registro.consultarRegistro();
-                }
+            if (registro.getEstadoToma().equalsIgnoreCase(estado)) {
+                registro.consultarRegistro();
+                encontrado = true;
             }
         }
+        if (!encontrado) {
+            System.out.println("No existen registros con ese estado.");
+        }
     }
-
     public ArrayList<RegistroToma> getRegistrosTomas() {
         return registrosTomas;
+    }
+    public String getFechaDesde() {
+        return fechaDesde;
+    }
+    public String getFechaHasta() {
+        return fechaHasta;
     }
 }
