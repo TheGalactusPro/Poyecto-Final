@@ -41,8 +41,10 @@ public class Horario {
         if (hora > 23 || minuto > 59) {
             throw new IllegalArgumentException("La hora no es válida.");
         }
-        if (frecuencia == null || frecuencia.trim().isEmpty() || dias == null || dias.trim().isEmpty()) {
-            throw new IllegalArgumentException("Debe completar la frecuencia y los días.");
+        if (frecuencia == null || frecuencia.trim().isEmpty()
+                || dias == null || dias.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Debe completar la frecuencia y los días.");
         }
         this.horaAdministracion = horaAdministracion;
         this.frecuencia = frecuencia;
