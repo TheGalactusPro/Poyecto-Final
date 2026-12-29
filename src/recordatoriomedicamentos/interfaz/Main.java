@@ -583,7 +583,7 @@ public class Main {
         HoraProgramacion programacion = new HoraProgramacion(fecha, hora);
         horario.getProgramaciones().add(programacion);
         medicamento.getHorarios().add(horario);
-        horario.configurarHorario();
+        //horario.configurarHorario();
         System.out.println("Toma programada correctamente");
     }
 
@@ -712,7 +712,7 @@ public class Main {
         String fecha = leerFechaValida("Fecha del recordatorio (YYYY-MM-DD): ");
         HoraProgramacion programacion = new HoraProgramacion(fecha, horario.getHoraAdministracion());
         Recordatorio recordatorio = new Recordatorio(tratamiento.getNombreTratamiento(), horario.getHoraAdministracion(), horario.getFrecuencia());
-        programacion.getRecordatorios().add(recordatorio);
+        //programacion.getRecordatorios().add(recordatorio);
         horario.getProgramaciones().add(programacion);
         recordatorio.programarRecordatorio();
     }

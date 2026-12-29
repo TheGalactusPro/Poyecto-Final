@@ -1,6 +1,6 @@
 package recordatoriomedicamentos.interfaz;
-
 import java.util.ArrayList;
+import recordatoriomedicamentos.modelo.*;
 
 public class Recordatorio {
     private String nombreTratamiento;
@@ -8,64 +8,68 @@ public class Recordatorio {
     private String frecuencia;
     private boolean estado;
     private ArrayList<Notificacion> notificaciones;
-
     public Recordatorio(String nombreTratamiento, String horaProgramada, String frecuencia) {
+        if (nombreTratamiento == null || nombreTratamiento.trim().isEmpty()) {
+            throw new IllegalArgumentException("Debe indicar el tratamiento.");
+        }
+        if (horaProgramada == null || horaProgramada.trim().isEmpty()) {
+            throw new IllegalArgumentException("Debe indicar la hora.");
+        }
+        if (frecuencia == null || frecuencia.trim().isEmpty()) {
+            throw new IllegalArgumentException("Debe indicar la frecuencia.");
+        }
         this.nombreTratamiento = nombreTratamiento;
         this.horaProgramada = horaProgramada;
         this.frecuencia = frecuencia;
         this.estado = true;
         this.notificaciones = new ArrayList<>();
     }
-
     public void generarRecordatorio() {
-        if (estado) {
-            System.out.println("Recordatorio generado para " + nombreTratamiento + " a las " + horaProgramada);
+        if (!estado) {
+            throw new IllegalStateException("El recordatorio está cancelado.");
         }
+        System.out.println("Recordatorio generado correctamente.");
     }
-
     public void programarRecordatorio() {
         estado = true;
         System.out.println("Recordatorio programado correctamente.");
     }
-
     public void cancelarRecordatorio() {
+        if (!estado) {
+            throw new IllegalStateException("El recordatorio ya está cancelado.");
+        }
         estado = false;
-        System.out.println("Recordatorio cancelado.");
+        System.out.println("Recordatorio cancelado correctamente.");
     }
-
     public void verificarEstado() {
-        System.out.println("Estado: " + (estado ? "Activo" : "Inactivo"));
-    }
 
+        if (estado) {
+            System.out.println("Estado: Activo");
+        } else {
+            System.out.println("Estado: Cancelado");
+        }
+    }
     public void consultarNotificaciones() {
+        if (notificaciones.isEmpty()) {
+            System.out.println("No existen notificaciones.");
+            return;
+        }
         for (Notificacion notificacion : notificaciones) {
-            System.out.println(notificacion.getMensaje());
-            System.out.println(notificacion.getFechaHora());
+            notificacion.mostrarAlerta();
         }
     }
-
-    public void agregarNotificacion(Notificacion notificacion) {
-        if (notificacion != null) {
-            notificaciones.add(notificacion);
-        }
-    }
-
     public String getNombreTratamiento() {
         return nombreTratamiento;
     }
-
     public String getHoraProgramada() {
         return horaProgramada;
     }
-
     public String getFrecuencia() {
         return frecuencia;
     }
-
     public boolean isEstado() {
         return estado;
     }
-
     public ArrayList<Notificacion> getNotificaciones() {
         return notificaciones;
     }
