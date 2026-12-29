@@ -1,12 +1,9 @@
 package recordatoriomedicamentos.interfaz;
-
 import recordatoriomedicamentos.modelo.*;
-import recordatoriomedicamentos.modelo.Sesion;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Scanner;
 import java.time.LocalDateTime;
-import java.util.concurrent.Callable;
 
 public class Main {
     static Scanner entrada = new Scanner(System.in);
@@ -68,8 +65,7 @@ public class Main {
         }
         System.out.print("Ingrese una contraseña: ");
         String contrasena = entrada.nextLine();
-        Usuario nuevoUsuario = new Usuario(
-                nombreCompleto, nombreUsuario, contrasena);
+        Usuario nuevoUsuario = new Usuario(nombreCompleto, nombreUsuario, contrasena);
         usuarios.add(nuevoUsuario);
         System.out.println("Usuario registrado correctamente.");
     }
