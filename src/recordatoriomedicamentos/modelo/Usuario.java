@@ -1,6 +1,7 @@
 package recordatoriomedicamentos.modelo;
 import java.util.ArrayList;
 import recordatoriomedicamentos.negocio.*;
+
 public class Usuario {
     private String nombreCompleto;
     private String nombreUsuario;
