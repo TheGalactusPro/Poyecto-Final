@@ -1,6 +1,8 @@
 package recordatoriomedicamentos.interfaz;
 import recordatoriomedicamentos.modelo.*;
 import recordatoriomedicamentos.negocio.*;
+
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Scanner;
 import java.time.LocalDateTime;
@@ -148,11 +150,14 @@ public class Main {
     // USUARIO PREDETERMINADO
 
     public static void cargarDatosPredeterminados() {
-        Usuario juan = new Usuario("Juan Pérez", "juan", "1234", "medicina");
-        juan.getMedicamentos().add(new Medicamento("Paracetamol", "Tabletas", 30, "2026-10-10"));
-        juan.getMedicamentos().add(new Medicamento("Loratadina", "Tabletas", 20, "2026-09-15"));
-        juan.getMedicamentos().add(new Medicamento("Ibuprofeno", "Tabletas", 25, "2026-08-20"));
-        usuarios.add(juan);
+
+        Usuario usuario = new Usuario("Juan Pérez", "juan", "1234", "medicina");
+        usuarios.add(usuario);
+        LocalDate fechaPredeterminada = LocalDate.now().plusDays(30);
+        String fecha = fechaPredeterminada.toString();
+        usuario.getInventario().registrarLote(new Medicamento("Paracetamol", "Tabletas", 30, fecha));
+        usuario.getInventario().registrarLote(new Medicamento("Loratadina", "Tabletas", 20, fecha));
+        usuario.getInventario().registrarLote(new Medicamento("Ibuprofeno", "Tabletas", 25, fecha));
     }
 
     // MENU PRINCIPAL
@@ -206,15 +211,12 @@ public class Main {
             System.out.println("2. Consultar medicamentos");
             System.out.println("3. Modificar medicamento");
             System.out.println("4. Eliminar medicamento");
-            System.out.println("5. Agregar cantidad");
-            System.out.println("6. Consultar medicamentos con pocas existencias");
-            System.out.println("7. Volver al menú principal");
+            System.out.println("5. Volver al menú principal");
             System.out.print("Seleccione una opción: ");
             opcion = entrada.nextInt();
             entrada.nextLine();
             try {
                 switch (opcion) {
-
                     case 1:
                         registrarMedicamento();
                         break;
@@ -228,12 +230,6 @@ public class Main {
                         eliminarMedicamento();
                         break;
                     case 5:
-                        agregarCantidad();
-                        break;
-                    case 6:
-                        consultarPocasExistencias();
-                        break;
-                    case 7:
                         break;
                     default:
                         System.out.println("Opción no válida.");
@@ -243,7 +239,7 @@ public class Main {
             } catch (IllegalArgumentException | IllegalStateException e) {
                 System.out.println(e.getMessage());
             }
-        } while (opcion != 7);
+        } while (opcion != 5);
     }
 
     public static void registrarMedicamento() {
@@ -252,131 +248,197 @@ public class Main {
         String nombre = entrada.nextLine();
         System.out.print("Ingrese la unidad de medida: ");
         String unidad = entrada.nextLine();
-        System.out.print("Ingrese la cantidad disponible: ");
+        System.out.print("Ingrese la cantidad: ");
         int cantidad = entrada.nextInt();
         entrada.nextLine();
         System.out.print("Ingrese la fecha de caducidad (YYYY-MM-DD): ");
         String fecha = entrada.nextLine();
         Medicamento medicamento = new Medicamento(nombre, unidad, cantidad, fecha);
-        usuario.getMedicamentos().add(medicamento);
+        usuario.getInventario().registrarLote(medicamento);
         medicamento.registrarMedicamento();
     }
 
     public static void consultarMedicamentos() {
-        System.out.println("\nMEDICAMENTOS REGISTRADOS");
-        if (usuario.getMedicamentos().isEmpty()) {
+        System.out.println("\nINVENTARIO GENERAL");
+        ArrayList<Medicamento> lotes = usuario.getInventario().getLotes();
+        ArrayList<Medicamento> productos = new ArrayList<>();
+        for (Medicamento medicamento : lotes) {
+            if (!medicamento.isEstado()) {
+                continue;
+            }
+            boolean existe = false;
+            for (Medicamento producto : productos) {
+                if (producto.getNombreMedicamento().equalsIgnoreCase(medicamento.getNombreMedicamento()) && producto.getUnidadMedida().equalsIgnoreCase(medicamento.getUnidadMedida())) {
+                    existe = true;
+                    break;
+                }
+            }
+            if (!existe) {
+                productos.add(medicamento);
+            }
+        }
+        if (productos.isEmpty()) {
             System.out.println("No hay medicamentos registrados.");
             return;
         }
-        for (Medicamento medicamento : usuario.getMedicamentos()) {
-            if (medicamento.isEstado()) {
-                medicamento.consultarMedicamento();
-                System.out.println("-------------------------");
+        for (Medicamento producto : productos) {
+            int total = 0;
+            for (Medicamento lote : lotes) {
+                if (lote.isEstado() && lote.getNombreMedicamento().equalsIgnoreCase(producto.getNombreMedicamento()) && lote.getUnidadMedida().equalsIgnoreCase(producto.getUnidadMedida())) {
+                    total += lote.getCantidad();
+                }
+            }
+            System.out.println("\nMedicamento: " + producto.getNombreMedicamento());
+            System.out.println("Unidad de medida: " + producto.getUnidadMedida());
+            System.out.println("Cantidad total: " + total);
+        }
+        System.out.print("\n¿Desea consultar los lotes por separado? (SI/NO): ");
+        String respuesta = entrada.nextLine();
+        if (!respuesta.equalsIgnoreCase("SI")) {
+            return;
+        }
+        System.out.println("\nSELECCIONE UN MEDICAMENTO");
+        for (int i = 0; i < productos.size(); i++) {
+            System.out.println((i + 1) + ". " + productos.get(i).getNombreMedicamento() + " - " + productos.get(i).getUnidadMedida());
+        }
+        System.out.print("Seleccione una opción: ");
+        int opcion = entrada.nextInt();
+        entrada.nextLine();
+        if (opcion < 1 || opcion > productos.size()) {
+            System.out.println("Selección no válida.");
+            return;
+        }
+        Medicamento seleccionado = productos.get(opcion - 1);
+        System.out.println("\nLOTES DE " + seleccionado.getNombreMedicamento().toUpperCase());
+        int numeroLote = 1;
+        for (Medicamento lote : lotes) {
+            if (lote.isEstado() && lote.getNombreMedicamento().equalsIgnoreCase(seleccionado.getNombreMedicamento()) && lote.getUnidadMedida().equalsIgnoreCase(seleccionado.getUnidadMedida())) {
+                System.out.println("\nLote " + numeroLote);
+                System.out.println("Cantidad: " + lote.getCantidad());
+                System.out.println("Fecha de caducidad: " + lote.getFechaCaducidad());
+                numeroLote++;
             }
         }
     }
 
     public static void modificarMedicamento() {
         System.out.println("\nMODIFICAR MEDICAMENTO");
-        ArrayList<Medicamento> medicamentos = usuario.getMedicamentos();
-        if (medicamentos.isEmpty()) {
+        ArrayList<Medicamento> lotes = usuario.getInventario().getLotes();
+        ArrayList<Medicamento> productos = new ArrayList<>();
+        for (Medicamento medicamento : lotes) {
+            if (!medicamento.isEstado()) {
+                continue;
+            }
+            boolean existe = false;
+            for (Medicamento producto : productos) {
+                if (producto.getNombreMedicamento().equalsIgnoreCase(medicamento.getNombreMedicamento()) && producto.getUnidadMedida().equalsIgnoreCase(medicamento.getUnidadMedida())) {
+                    existe = true;
+                    break;
+                }
+            }
+            if (!existe) {
+                productos.add(medicamento);
+            }
+        }
+        if (productos.isEmpty()) {
             System.out.println("No hay medicamentos registrados.");
             return;
         }
-        ArrayList<Medicamento> activos = new ArrayList<>();
-        for (Medicamento medicamento : medicamentos) {
-            if (medicamento.isEstado()) {
-                activos.add(medicamento);
-            }
+        for (int i = 0; i < productos.size(); i++) {
+            System.out.println((i + 1) + ". " + productos.get(i).getNombreMedicamento() + " - " + productos.get(i).getUnidadMedida());
         }
-        if (activos.isEmpty()) {
-            System.out.println("No hay medicamentos activos.");
-            return;
-        }
-        for (int i = 0; i < activos.size(); i++) {
-            System.out.println((i + 1) + ". " + activos.get(i).getNombreMedicamento());
-        }
-        System.out.print("Seleccione el medicamento que desea modificar: ");
+        System.out.print("Seleccione el medicamento: ");
         int opcion = entrada.nextInt();
         entrada.nextLine();
-        if (opcion < 1 || opcion > activos.size()) {
+        if (opcion < 1 || opcion > productos.size()) {
             System.out.println("Selección no válida.");
             return;
         }
-        Medicamento medicamento = activos.get(opcion - 1);
-        System.out.print("Ingrese el nuevo nombre: ");
-        String nuevoNombre = entrada.nextLine();
-        System.out.print("Ingrese la nueva unidad de medida: ");
-        String nuevaUnidad = entrada.nextLine();
-        medicamento.modificarMedicamento(nuevoNombre, nuevaUnidad);
-        System.out.print("¿Desea modificar la fecha de caducidad? (SI/NO): ");
-        String respuesta = entrada.nextLine();
-        if (respuesta.equalsIgnoreCase("SI")) {
-            System.out.print("Ingrese la nueva fecha (YYYY-MM-DD): ");
-            String nuevaFecha = entrada.nextLine();
-            medicamento.setFechaCaducidad(nuevaFecha);
+        Medicamento seleccionado = productos.get(opcion - 1);
+        System.out.println("\n¿QUÉ DESEA MODIFICAR?");
+        System.out.println("1. Nombre del medicamento");
+        System.out.println("2. Unidad de medida");
+        System.out.println("3. Agregar cantidad");
+        System.out.println("4. Volver");
+        System.out.print("Seleccione una opción: ");
+        int opcionModificar = entrada.nextInt();
+        entrada.nextLine();
+        switch (opcionModificar) {
+            case 1:
+                System.out.print("Ingrese el nuevo nombre: ");
+                String nuevoNombre = entrada.nextLine();
+                if (nuevoNombre.trim().isEmpty()) {
+                    throw new IllegalArgumentException("El nombre no puede estar vacío.");
+                }
+                for (Medicamento lote : lotes) {
+                    if (lote.isEstado() && lote.getNombreMedicamento().equalsIgnoreCase(seleccionado.getNombreMedicamento()) && lote.getUnidadMedida().equalsIgnoreCase(seleccionado.getUnidadMedida())) {
+                        lote.setNombreMedicamento(nuevoNombre);
+                    }
+                }
+                break;
+            case 2:
+                System.out.print("Ingrese la nueva unidad de medida: ");
+                String nuevaUnidad = entrada.nextLine();
+                if (nuevaUnidad.trim().isEmpty()) {
+                    throw new IllegalArgumentException("La unidad de medida no puede estar vacía.");
+                }
+                for (Medicamento lote : lotes) {
+                    if (lote.isEstado() && lote.getNombreMedicamento().equalsIgnoreCase(seleccionado.getNombreMedicamento()) && lote.getUnidadMedida().equalsIgnoreCase(seleccionado.getUnidadMedida())) {
+                        lote.setUnidadMedida(nuevaUnidad);
+                    }
+                }
+                break;
+            case 3:
+                System.out.print("Ingrese la cantidad que desea agregar: ");
+                int cantidad = entrada.nextInt();
+                entrada.nextLine();
+                System.out.print("Ingrese la fecha de caducidad del nuevo lote (YYYY-MM-DD): ");
+                String fecha = entrada.nextLine();
+                Medicamento nuevoLote = new Medicamento(seleccionado.getNombreMedicamento(), seleccionado.getUnidadMedida(), cantidad, fecha);
+                usuario.getInventario().registrarLote(nuevoLote);
+                nuevoLote.registrarMedicamento();
+                break;
+            case 4:
+                break;
+            default:
+                System.out.println("Opción no válida.");
         }
     }
 
     public static void eliminarMedicamento() {
         System.out.println("\nELIMINAR MEDICAMENTO");
-        ArrayList<Medicamento> medicamentos = usuario.getMedicamentos();
-        ArrayList<Medicamento> activos = new ArrayList<>();
-        for (Medicamento medicamento : medicamentos) {
-            if (medicamento.isEstado()) {
-                activos.add(medicamento);
+        ArrayList<Medicamento> lotes = usuario.getInventario().getLotes();
+        ArrayList<Medicamento> productos = new ArrayList<>();
+        for (Medicamento medicamento : lotes) {
+            if (!medicamento.isEstado()) {
+                continue;
+            }
+            boolean existe = false;
+            for (Medicamento producto : productos) {
+                if (producto.getNombreMedicamento().equalsIgnoreCase(medicamento.getNombreMedicamento()) && producto.getUnidadMedida().equalsIgnoreCase(medicamento.getUnidadMedida())) {
+                    existe = true;
+                    break;
+                }
+            }
+            if (!existe) {
+                productos.add(medicamento);
             }
         }
-        if (activos.isEmpty()) {
+        if (productos.isEmpty()) {
             System.out.println("No hay medicamentos registrados.");
             return;
         }
-        for (int i = 0; i < activos.size(); i++) {
-            System.out.println((i + 1) + ". " + activos.get(i).getNombreMedicamento());
+        for (int i = 0; i < productos.size(); i++) {
+            System.out.println((i + 1) + ". " + productos.get(i).getNombreMedicamento() + " - " + productos.get(i).getUnidadMedida());
         }
         System.out.print("Seleccione el medicamento que desea eliminar: ");
         int opcion = entrada.nextInt();
         entrada.nextLine();
-        if (opcion < 1 || opcion > activos.size()) {
+        if (opcion < 1 || opcion > productos.size()) {
             System.out.println("Selección no válida.");
             return;
         }
-        Medicamento medicamento = activos.get(opcion - 1);
-        medicamento.eliminarMedicamento();
-        medicamentos.remove(medicamento);
+        Medicamento seleccionado = productos.get(opcion - 1);
+        usuario.getInventario().eliminarMedicamento(seleccionado.getNombreMedicamento(), seleccionado.getUnidadMedida());
     }
-
-    public static void agregarCantidad() {
-        System.out.println("\nAGREGAR CANTIDAD");
-        ArrayList<Medicamento> medicamentos = usuario.getMedicamentos();
-        ArrayList<Medicamento> activos = new ArrayList<>();
-        for (Medicamento medicamento : medicamentos) {
-            if (medicamento.isEstado()) {
-                activos.add(medicamento);
-            }
-        }
-        if (activos.isEmpty()) {
-            System.out.println("No hay medicamentos registrados.");
-            return;
-        }
-        for (int i = 0; i < activos.size(); i++) {
-            System.out.println(
-                    (i + 1) + ". " + activos.get(i).getNombreMedicamento()
-                            + " - Cantidad: " + activos.get(i).getCantidad()
-            );
-        }
-        System.out.print("Seleccione el medicamento: ");
-        int opcion = entrada.nextInt();
-        entrada.nextLine();
-        if (opcion < 1 || opcion > activos.size()) {
-            System.out.println("Selección no válida.");
-            return;
-        }
-        Medicamento medicamento = activos.get(opcion - 1);
-        System.out.print("Ingrese la cantidad que desea agregar: ");
-        int cantidad = entrada.nextInt();
-        entrada.nextLine();
-        medicamento.agregarCantidad(cantidad);
-    }
-
 }

@@ -65,4 +65,17 @@ public class Inventario {
         }
         return false;
     }
+
+    public void eliminarMedicamento(String nombre, String unidad) {
+        boolean encontrado = false;
+        for (Medicamento medicamento : lotes) {
+            if (medicamento.isEstado() && medicamento.getNombreMedicamento().equalsIgnoreCase(nombre) && medicamento.getUnidadMedida().equalsIgnoreCase(unidad)) {
+                medicamento.eliminarMedicamento();
+                encontrado = true;
+            }
+        }
+        if (!encontrado) {
+            throw new IllegalArgumentException("No se encontró el medicamento.");
+        }
+    }
 }

@@ -90,14 +90,16 @@ public class Medicamento {
 
     public void validarFecha(String fecha) {
         if (fecha == null || !fecha.matches("\\d{4}-\\d{2}-\\d{2}")) {
-            throw new IllegalArgumentException("Utilice el formato YYYY-MM-DD.");
+            throw new IllegalArgumentException("La fecha debe tener el formato YYYY-MM-DD.");
         }
         LocalDate fechaIngresada = LocalDate.parse(fecha);
-        LocalDate fechaLimite = LocalDate.of(2026, 11, 23);
-
+        LocalDate fechaActual = LocalDate.now();
+        LocalDate fechaLimite = fechaActual.plusYears(1);
+        if (fechaIngresada.isBefore(fechaActual)) {
+            throw new IllegalArgumentException("El medicamento ya está caducado.");
+        }
         if (fechaIngresada.isAfter(fechaLimite)) {
-            throw new IllegalArgumentException(
-                    "La fecha no puede superar el 2026-11-23.");
+            throw new IllegalArgumentException("La fecha no puede superar " + fechaLimite + ".");
         }
     }
 
