@@ -5,6 +5,7 @@ public class RecuperacionContrasena {
     private String nombreUsuario;
     private String nuevaContrasena;
     private boolean estado;
+
     public RecuperacionContrasena(String nombreUsuario) {
         if (nombreUsuario == null || nombreUsuario.trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre de usuario es obligatorio.");
@@ -12,6 +13,7 @@ public class RecuperacionContrasena {
         this.nombreUsuario = nombreUsuario;
         this.estado = false;
     }
+
     public void recuperarContrasena(Usuario usuario, String palabraClave, String nuevaContrasena) {
         if (usuario == null) {
             throw new IllegalArgumentException("El usuario no existe.");
@@ -34,9 +36,11 @@ public class RecuperacionContrasena {
     public String getNombreUsuario() {
         return nombreUsuario;
     }
+
     public String getNuevaContrasena() {
         return nuevaContrasena;
     }
+
     public boolean isEstado() {
         return estado;
     }

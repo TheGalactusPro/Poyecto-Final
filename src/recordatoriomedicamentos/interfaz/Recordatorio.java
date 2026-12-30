@@ -8,6 +8,7 @@ public class Recordatorio {
     private String frecuencia;
     private boolean estado;
     private ArrayList<Notificacion> notificaciones;
+
     public Recordatorio(String nombreTratamiento, String horaProgramada, String frecuencia) {
         if (nombreTratamiento == null || nombreTratamiento.trim().isEmpty()) {
             throw new IllegalArgumentException("Debe indicar el tratamiento.");
@@ -24,16 +25,19 @@ public class Recordatorio {
         this.estado = true;
         this.notificaciones = new ArrayList<>();
     }
+
     public void generarRecordatorio() {
         if (!estado) {
             throw new IllegalStateException("El recordatorio está cancelado.");
         }
         System.out.println("Recordatorio generado correctamente.");
     }
+
     public void programarRecordatorio() {
         estado = true;
         System.out.println("Recordatorio programado correctamente.");
     }
+
     public void cancelarRecordatorio() {
         if (!estado) {
             throw new IllegalStateException("El recordatorio ya está cancelado.");
@@ -41,6 +45,7 @@ public class Recordatorio {
         estado = false;
         System.out.println("Recordatorio cancelado correctamente.");
     }
+
     public void verificarEstado() {
 
         if (estado) {
@@ -49,6 +54,7 @@ public class Recordatorio {
             System.out.println("Estado: Cancelado");
         }
     }
+
     public void consultarNotificaciones() {
         if (notificaciones.isEmpty()) {
             System.out.println("No existen notificaciones.");
@@ -58,18 +64,23 @@ public class Recordatorio {
             notificacion.mostrarAlerta();
         }
     }
+
     public String getNombreTratamiento() {
         return nombreTratamiento;
     }
+
     public String getHoraProgramada() {
         return horaProgramada;
     }
+
     public String getFrecuencia() {
         return frecuencia;
     }
+
     public boolean isEstado() {
         return estado;
     }
+
     public ArrayList<Notificacion> getNotificaciones() {
         return notificaciones;
     }

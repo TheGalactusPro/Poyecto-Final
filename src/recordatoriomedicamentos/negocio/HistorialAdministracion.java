@@ -6,9 +6,11 @@ public class HistorialAdministracion {
     private ArrayList<RegistroToma> registrosTomas;
     private String fechaDesde;
     private String fechaHasta;
+
     public HistorialAdministracion() {
         registrosTomas = new ArrayList<>();
     }
+
     public void registrarRegistro(RegistroToma registro) {
         if (registro == null) {
             throw new IllegalArgumentException("El registro no puede ser nulo.");
@@ -16,6 +18,7 @@ public class HistorialAdministracion {
         registrosTomas.add(registro);
         System.out.println("Registro agregado al historial.");
     }
+
     public void consultarHistorial() {
         if (registrosTomas.isEmpty()) {
             System.out.println("No existen registros en el historial.");
@@ -26,6 +29,7 @@ public class HistorialAdministracion {
             System.out.println("-------------------------");
         }
     }
+
     public void filtrarPorMedicamento(String nombreMedicamento) {
         if (nombreMedicamento == null || nombreMedicamento.trim().isEmpty()) {
             throw new IllegalArgumentException("Debe indicar un medicamento.");
@@ -41,6 +45,7 @@ public class HistorialAdministracion {
             System.out.println("No existen registros para ese medicamento.");
         }
     }
+
     public void filtrarPorEstado(String estado) {
         if (estado == null || estado.trim().isEmpty()) {
             throw new IllegalArgumentException("Debe indicar un estado.");
@@ -56,12 +61,15 @@ public class HistorialAdministracion {
             System.out.println("No existen registros con ese estado.");
         }
     }
+
     public ArrayList<RegistroToma> getRegistrosTomas() {
         return registrosTomas;
     }
+
     public String getFechaDesde() {
         return fechaDesde;
     }
+
     public String getFechaHasta() {
         return fechaHasta;
     }

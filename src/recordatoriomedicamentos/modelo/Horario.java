@@ -6,6 +6,7 @@ public class Horario {
     private String frecuencia;
     private String dias;
     private ArrayList<HoraProgramacion> programaciones;
+
     public Horario(String horaAdministracion, String frecuencia, String dias) {
         if (horaAdministracion == null || horaAdministracion.trim().isEmpty()) {
             throw new IllegalArgumentException("Debe ingresar una hora.");
@@ -29,9 +30,11 @@ public class Horario {
         this.dias = dias;
         this.programaciones = new ArrayList<>();
     }
+
     public void programarHorario() {
         System.out.println("Horario programado correctamente.");
     }
+
     public void modificarHorario(String horaAdministracion, String frecuencia, String dias) {
         if (horaAdministracion == null || !horaAdministracion.matches("\\d{2}:\\d{2}")) {
             throw new IllegalArgumentException("La hora no es válida.");
@@ -50,20 +53,25 @@ public class Horario {
         this.frecuencia = frecuencia;
         this.dias = dias;
     }
+
     public void consultarHorario() {
         System.out.println("Hora: " + horaAdministracion);
         System.out.println("Frecuencia: " + frecuencia);
         System.out.println("Días: " + dias);
     }
+
     public String getHoraAdministracion() {
         return horaAdministracion;
     }
+
     public String getFrecuencia() {
         return frecuencia;
     }
+
     public String getDias() {
         return dias;
     }
+
     public ArrayList<HoraProgramacion> getProgramaciones() {
         return programaciones;
     }

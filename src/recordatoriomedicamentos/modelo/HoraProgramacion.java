@@ -4,6 +4,7 @@ import java.time.LocalDate;
 public class HoraProgramacion {
     private String fechaProgramada;
     private String horaProgramada;
+
     public HoraProgramacion(String fechaProgramada, String horaProgramada) {
         validarFecha(fechaProgramada);
         if (horaProgramada == null || !horaProgramada.matches("\\d{2}:\\d{2}")) {
@@ -17,13 +18,16 @@ public class HoraProgramacion {
         this.fechaProgramada = fechaProgramada;
         this.horaProgramada = horaProgramada;
     }
+
     public void programarHora() {
         System.out.println("Programación registrada correctamente.");
     }
+
     public void consultarHora() {
         System.out.println("Fecha: " + fechaProgramada);
         System.out.println("Hora: " + horaProgramada);
     }
+
     public void validarFecha(String fecha) {
         if (fecha == null || !fecha.matches("\\d{4}-\\d{2}-\\d{2}")) {
             throw new IllegalArgumentException(
@@ -35,16 +39,20 @@ public class HoraProgramacion {
             throw new IllegalArgumentException("La fecha no puede superar el 2026-11-23.");
         }
     }
+
     public String getFechaProgramada() {
         return fechaProgramada;
     }
+
     public String getHoraProgramada() {
         return horaProgramada;
     }
+
     public void setFechaProgramada(String fechaProgramada) {
         validarFecha(fechaProgramada);
         this.fechaProgramada = fechaProgramada;
     }
+
     public void setHoraProgramada(String horaProgramada) {
         if (horaProgramada == null || !horaProgramada.matches("\\d{2}:\\d{2}")) {
             throw new IllegalArgumentException("La hora no es válida.");
