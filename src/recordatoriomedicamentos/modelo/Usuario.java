@@ -12,19 +12,15 @@ public class Usuario {
     private ArrayList<RecuperacionContrasena> recuperaciones;
     private ArrayList<Reporte> reportes;
     private HistorialAdministracion historial;
-    public Usuario(String nombreCompleto, String nombreUsuario, String contrasena) {
-        if (nombreCompleto == null || nombreCompleto.trim().isEmpty()) {
-            throw new IllegalArgumentException("El nombre no puede estar vacío.");
-        }
-        if (nombreUsuario == null || nombreUsuario.trim().isEmpty()) {
-            throw new IllegalArgumentException("El usuario no puede estar vacío.");
-        }
-        if (contrasena == null || contrasena.trim().isEmpty()) {
-            throw new IllegalArgumentException("La contraseña no puede estar vacía.");
+    private String palabraClave;
+    public Usuario(String nombreCompleto, String nombreUsuario, String contrasena, String palabraClave) {
+        if (nombreCompleto == null || nombreCompleto.trim().isEmpty() || nombreUsuario == null || nombreUsuario.trim().isEmpty() || contrasena == null || contrasena.trim().isEmpty() || palabraClave == null || palabraClave.trim().isEmpty()) {
+            throw new IllegalArgumentException("Todos los campos son obligatorios.");
         }
         this.nombreCompleto = nombreCompleto;
         this.nombreUsuario = nombreUsuario;
         this.contrasena = contrasena;
+        this.palabraClave = palabraClave;
         medicamentos = new ArrayList<>();
         tratamientos = new ArrayList<>();
         sesiones = new ArrayList<>();
@@ -98,5 +94,17 @@ public class Usuario {
     }
     public HistorialAdministracion getHistorial() {
         return historial;
+    }
+    public boolean verificarPalabraClave(String palabraClave) {
+        return this.palabraClave.equals(palabraClave);
+    }
+    public String getPalabraClave() {
+        return palabraClave;
+    }
+    public void setPalabraClave(String palabraClave) {
+        if (palabraClave == null || palabraClave.trim().isEmpty()) {
+            throw new IllegalArgumentException("La palabra clave no puede estar vacía.");
+        }
+        this.palabraClave = palabraClave;
     }
 }

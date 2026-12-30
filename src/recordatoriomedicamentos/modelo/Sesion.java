@@ -16,7 +16,6 @@ public class Sesion {
             throw new IllegalStateException("La sesión ya está iniciada.");
         }
         estado = true;
-        System.out.println("Sesión iniciada correctamente.");
     }
     public void cerrarSesion() {
         if (!estado) {
